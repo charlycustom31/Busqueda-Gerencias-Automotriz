@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario - Autos Nuevos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section h2 {
+            color: #34495e;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: white;
+            margin-bottom: 20px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .car-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .car-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .car-title {
+            color: #2c3e50;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .car-price {
+            color: #27ae60;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .car-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .car-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .car-detail label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+
+        .car-detail span {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .car-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .debug {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Sistema de Inventario de Autos</h1>
+            <p>Gestión de Vehículos Nuevos</p>
+        </div>
+
+        <!-- Debug info -->
+        <div id="debugInfo" class="debug">
+            Sistema iniciando...
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCars">0</div>
+                <div class="stat-label">Total de Autos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalValue">$0</div>
+                <div class="stat-label">Valor Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avgPrice">$0</div>
+                <div class="stat-label">Precio Promedio</div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-section">
+            <h2>➕ Agregar Nuevo Auto</h2>
+            <div id="alert" class="alert"></div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Marca:</label>
+                    <select id="marca" required>
+                        <option value="">Seleccionar marca</option>
+                        <option value="Toyota">Toyota</option>
+                        <option value="Honda">Honda</option>
+                        <option value="Ford">Ford</option>
+                        <option value="Chevrolet">Chevrolet</option>
+                        <option value="Nissan">Nissan</option>
+                        <option value="BMW">BMW</option>
+                        <option value="Mercedes-Benz">Mercedes-Benz</option>
+                        <option value="Audi">Audi</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Modelo:</label>
+                    <input type="text" id="modelo" required placeholder="Ej: Corolla">
+                </div>
+                <div class="form-group">
+                    <label>Año:</label>
+                    <input type="number" id="ano" required min="2020" max="2025" placeholder="2024">
+                </div>
+                <div class="form-group">
+                    <label>Color:</label>
+                    <select id="color" required>
+                        <option value="">Seleccionar color</option>
+                        <option value="Blanco">Blanco</option>
+                        <option value="Negro">Negro</option>
+                        <option value="Plata">Plata</option>
+                        <option value="Gris">Gris</option>
+                        <option value="Rojo">Rojo</option>
+                        <option value="Azul">Azul</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Precio ($):</label>
+                    <input type="number" id="precio" required min="1" placeholder="25000">
+                </div>
+                <div class="form-group">
+                    <label>Kilometraje:</label>
+                    <input type="number" id="kilometraje" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Combustible:</label>
+                    <select id="combustible" required>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="Gasolina">Gasolina</option>
+                        <option value="Diesel">Diesel</option>
+                        <option value="Híbrido">Híbrido</option>
+                        <option value="Eléctrico">Eléctrico</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Transmisión:</label>
+                    <select id="transmision" required>
+                        <option value="">Seleccionar transmisión</option>
+                        <option value="Manual">Manual</option>
+                        <option value="Automática">Automática</option>
+                        <option value="CVT">CVT</option>
+                    </select>
+                </div>
+            </div>
+            <button type="button" class="btn" id="addCarBtn">Agregar Auto</button>
+            <button type="button" class="btn btn-warning" id="cancelEditBtn" style="display: none;">Cancelar Edición</button>
+        </div>
+
+        <!-- Búsqueda -->
+        <div class="form-section">
+            <h2>🔍 Buscar Autos</h2>
+            <input type="text" id="searchBox" class="search-box" placeholder="Buscar por marca, modelo, color, año...">
+        </div>
+
+        <!-- Inventario -->
+        <div class="form-section">
+            <h2>📋 Inventario</h2>
+            <div id="inventory" class="inventory-grid"></div>
+            <div id="noResults" style="display: none; text-align: center; padding: 40px; color: #7f8c8d;">
+                No hay autos en el inventario.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let cars = [];
+        let editingIndex = -1;
+
+        // Función de debug
+        function debug(message) {
+            document.getElementById('debugInfo').textContent = message;
+            console.log(message);
+        }
+
+        // Función para mostrar alertas
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+
+        // Función para actualizar estadísticas
+        function updateStats() {
+            const total = cars.length;
+            const totalValue = cars.reduce((sum, car) => sum + car.precio, 0);
+            const avgPrice = total > 0 ? totalValue / total : 0;
+
+            document.getElementById('totalCars').textContent = total;
+            document.getElementById('totalValue').textContent = '$' + totalValue.toLocaleString();
+            document.getElementById('avgPrice').textContent = '$' + Math.round(avgPrice).toLocaleString();
+            
+            debug(`Estadísticas actualizadas: ${total} autos, valor total: $${totalValue}`);
+        }
+
+        // Función para obtener datos del formulario
+        function getFormData() {
+            return {
+                id: Date.now(),
+                marca: document.getElementById('marca').value,
+                modelo: document.getElementById('modelo').value,
+                ano: parseInt(document.getElementById('ano').value),
+                color: document.getElementById('color').value,
+                precio: parseFloat(document.getElementById('precio').value),
+                kilometraje: parseInt(document.getElementById('kilometraje').value) || 0,
+                combustible: document.getElementById('combustible').value,
+                transmision: document.getElementById('transmision').value,
+                fecha: new Date().toLocaleDateString()
+            };
+        }
+
+        // Función para limpiar formulario
+        function clearForm() {
+            document.getElementById('marca').value = '';
+            document.getElementById('modelo').value = '';
+            document.getElementById('ano').value = '';
+            document.getElementById('color').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('kilometraje').value = '0';
+            document.getElementById('combustible').value = '';
+            document.getElementById('transmision').value = '';
+        }
+
+        // Función para agregar auto
+        function addCar() {
+            debug('Intentando agregar auto...');
+            
+            const data = getFormData();
+            
+            // Validar campos
+            if (!data.marca || !data.modelo || !data.ano || !data.color || !data.precio || !data.combustible || !data.transmision) {
+                showAlert('Por favor completa todos los campos obligatorios', 'error');
+                debug('Error: Campos incompletos');
+                return;
+            }
+
+            if (editingIndex >= 0) {
+                // Actualizar auto existente
+                cars[editingIndex] = data;
+                editingIndex = -1;
+                document.getElementById('addCarBtn').textContent = 'Agregar Auto';
+                document.getElementById('cancelEditBtn').style.display = 'none';
+                showAlert('Auto actualizado correctamente');
+                debug('Auto actualizado');
+            } else {
+                // Agregar nuevo auto
+                cars.push(data);
+                showAlert('Auto agregado correctamente');
+                debug('Auto agregado: ' + data.marca + ' ' + data.modelo);
+            }
+
+            clearForm();
+            renderInventory();
+            updateStats();
+        }
+
+        // Función para renderizar inventario
+        function renderInventory(searchTerm = '') {
+            const inventoryDiv = document.getElementById('inventory');
+            const noResultsDiv = document.getElementById('noResults');
+            
+            let filteredCars = cars;
+            
+            if (searchTerm) {
+                filteredCars = cars.filter(car => {
+                    const term = searchTerm.toLowerCase();
+                    return car.marca.toLowerCase().includes(term) ||
+                           car.modelo.toLowerCase().includes(term) ||
+                           car.color.toLowerCase().includes(term) ||
+                           car.ano.toString().includes(term) ||
+                           car.combustible.toLowerCase().includes(term) ||
+                           car.transmision.toLowerCase().includes(term);
+                });
+            }
+
+            if (filteredCars.length === 0) {
+                inventoryDiv.style.display = 'none';
+                noResultsDiv.style.display = 'block';
+                if (cars.length === 0) {
+                    noResultsDiv.textContent = 'No hay autos en el inventario. ¡Agrega el primero!';
+                } else {
+                    noResultsDiv.textContent = 'No se encontraron autos con esa búsqueda.';
+                }
+            } else {
+                inventoryDiv.style.display = 'grid';
+                noResultsDiv.style.display = 'none';
+            }
+
+            inventoryDiv.innerHTML = filteredCars.map((car, index) => `
+                <div class="car-card">
+                    <div class="car-header">
+                        <div class="car-title">${car.marca} ${car.modelo}</div>
+                        <div class="car-price">$${car.precio.toLocaleString()}</div>
+                    </div>
+                    <div class="car-details">
+                        <div class="car-detail">
+                            <label>Año:</label>
+                            <span>${car.ano}</span>
+                        </div>
+                        <div class="car-detail">
+                            <label>Color:</label>
+                            <span>${car.color}</span>
+                        </div>
+                        <div class="car-detail">
+                            <label>Kilometraje:</label>
+                            <span>${car.kilometraje.toLocaleString()} km</span>
+                        </div>
+                        <div class="car-detail">
+                            <label>Combustible:</label>
+                            <span>${car.combustible}</span>
+                        </div>
+                        <div class="car-detail">
+                            <label>Transmisión:</label>
+                            <span>${car.transmision}</span>
+                        </div>
+                        <div class="car-detail">
+                            <label>Registrado:</label>
+                            <span>${car.fecha}</span>
+                        </div>
+                    </div>
+                    <div class="car-actions">
+                        <button class="btn btn-warning" data-action="edit" data-index="${cars.indexOf(car)}">Editar</button>
+                        <button class="btn btn-danger" data-action="delete" data-index="${cars.indexOf(car)}">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+
+            debug(`Inventario renderizado: ${filteredCars.length} autos mostrados`);
+        }
+
+        // Función para editar auto
+        function editCar(index) {
+            const car = cars[index];
+            if (car) {
+                document.getElementById('marca').value = car.marca;
+                document.getElementById('modelo').value = car.modelo;
+                document.getElementById('ano').value = car.ano;
+                document.getElementById('color').value = car.color;
+                document.getElementById('precio').value = car.precio;
+                document.getElementById('kilometraje').value = car.kilometraje;
+                document.getElementById('combustible').value = car.combustible;
+                document.getElementById('transmision').value = car.transmision;
+                
+                editingIndex = index;
+                document.getElementById('addCarBtn').textContent = 'Actualizar Auto';
+                document.getElementById('cancelEditBtn').style.display = 'inline-block';
+                
+                document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+                debug(`Editando auto: ${car.marca} ${car.modelo}`);
+            }
+        }
+
+        // Función para cancelar edición
+        function cancelEdit() {
+            editingIndex = -1;
+            document.getElementById('addCarBtn').textContent = 'Agregar Auto';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            clearForm();
+            debug('Edición cancelada');
+        }
+
+        // Función para eliminar auto
+        function deleteCar(index) {
+            const car = cars[index];
+            if (confirm(`¿Eliminar ${car.marca} ${car.modelo}?`)) {
+                cars.splice(index, 1);
+                renderInventory();
+                updateStats();
+                showAlert('Auto eliminado correctamente');
+                debug(`Auto eliminado: ${car.marca} ${car.modelo}`);
+            }
+        }
+
+        // Función para buscar
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchBox').value;
+            renderInventory(searchTerm);
+            debug(`Búsqueda: "${searchTerm}"`);
+        }
+
+        // Inicialización cuando carga la página
+        window.addEventListener('load', function() {
+            debug('Sistema cargado correctamente');
+            
+            // Event listener para agregar auto
+            document.getElementById('addCarBtn').addEventListener('click', function() {
+                debug('Botón agregar presionado');
+                addCar();
+            });
+
+            // Event listener para cancelar edición
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                cancelEdit();
+            });
+
+            // Event listener para búsqueda
+            document.getElementById('searchBox').addEventListener('input', function() {
+                handleSearch();
+            });
+
+            // Event delegation para botones de autos
+            document.getElementById('inventory').addEventListener('click', function(e) {
+                const button = e.target.closest('button');
+                if (!button) return;
+
+                const action = button.dataset.action;
+                const index = parseInt(button.dataset.index);
+
+                debug(`Acción: ${action}, índice: ${index}`);
+
+                if (action === 'edit') {
+                    editCar(index);
+                } else if (action === 'delete') {
+                    deleteCar(index);
+                }
+            });
+
+            // Renderizar inicial
+            renderInventory();
+            updateStats();
+            
+            debug('Todos los event listeners configurados');
+        });
+    </script>
+</body>
+</html>
