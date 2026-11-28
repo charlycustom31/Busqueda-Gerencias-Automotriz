@@ -12,7 +12,7 @@ para que decidas si postulamos o no.
 
 ## Filtro obligatorio
 Solo **distribuidores / agencias / concesionarias / grupos automotrices** que venden autos
-(Nissan, Chevrolet, Toyota, KIA, VW, MG, BYD, etc.).
+(Chevrolet, Nissan, Toyota, KIA, VW, MG, BYD, etc.).
 Se **descartan**: armadoras/plantas, autopartes, refaccionarias, talleres, logística,
 llantas, aseguradoras, financieras y puestos de nivel menor (gerente de ventas,
 gerente de piso, asesor, jefe de taller, etc.).
